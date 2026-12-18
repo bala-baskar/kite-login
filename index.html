@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Kite login</title>
+<style>
+  body { font: 17px/1.5 -apple-system, system-ui, sans-serif; max-width: 30rem; margin: 3rem auto; padding: 0 1.25rem; color: #1d1d1f; }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } code { background: #222; } }
+  a.btn { display: block; text-align: center; padding: .9rem; margin: 1rem 0; border-radius: .6rem; background: #2481cc; color: #fff; text-decoration: none; font-weight: 600; }
+  a.alt { background: transparent; color: #2481cc; border: 1px solid #2481cc; }
+  code { display: block; word-break: break-all; padding: .6rem; background: #f2f2f2; border-radius: .4rem; user-select: all; }
+  .err { color: #c62828; }
+</style>
+</head>
+<body>
+<h2 id="title">Kite login</h2>
+<p id="text">Sending you back to Telegram…</p>
+<div id="actions"></div>
+<script>
+  // Kite redirects here with ?request_token=...&status=success. The token is single-use, expires in
+  // minutes and is useless without the API secret, which only the bot has. Nothing is sent anywhere
+  // except into Telegram as /start kite_<token>.
+  var BOT = "bala_trading_alerts_bot";
+  var q = new URLSearchParams(location.search);
+  var token = q.get("request_token") || "";
+  var status = q.get("status") || "";
+  history.replaceState(null, "", location.pathname); // keep the token out of browser history
+
+  var title = document.getElementById("title"), text = document.getElementById("text"),
+      actions = document.getElementById("actions");
+
+  function button(href, label, alt) {
+    var a = document.createElement("a");
+    a.href = href; a.textContent = label; a.className = "btn" + (alt ? " alt" : "");
+    actions.appendChild(a);
+  }
+
+  if (status !== "success" || !/^[A-Za-z0-9]{8,59}$/.test(token)) {
+    title.textContent = "Login not completed";
+    text.className = "err";
+    text.textContent = "Kite didn't return a valid login token (status: " + (status || "none") +
+      "). Send /login to the bot and try again.";
+  } else {
+    var web = "https://t.me/" + BOT + "?start=kite_" + token;
+    var app = "tg://resolve?domain=" + BOT + "&start=kite_" + token;
+    title.textContent = "Kite login ✔";
+    text.textContent = "Opening Telegram… tap START in the bot chat to finish.";
+    button(web, "Open Telegram");
+    button(app, "Open Telegram app (if the button above doesn't work)", true);
+    var p = document.createElement("p");
+    p.textContent = "Or send this to the bot:";
+    var c = document.createElement("code");
+    c.textContent = "/token " + token;
+    actions.appendChild(p); actions.appendChild(c);
+    location.replace(web);
+  }
+</script>
+<noscript>JavaScript is off. Copy the request_token from this page's address and send /token &lt;request_token&gt; to the bot.</noscript>
+</body>
+</html>
